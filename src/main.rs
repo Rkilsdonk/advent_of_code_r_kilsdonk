@@ -1,13 +1,14 @@
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader};
-use advent_of_code_r_kilsdonk::{day_1};
+use advent_of_code_r_kilsdonk::{day_1, day_2};
 fn main() {
     let targets= File::open("targets.txt");
     match targets {
         Ok(targets)=>{
             let mut buf_reader = BufReader::new(targets);
             let mut buf=String::new();
-            let nexttarget=buf_reader.read_line(&mut buf);
+            let mut nexttarget=buf_reader.read_line(&mut buf);
+            buf=buf.trim_end().to_string();
             match nexttarget {
                 Ok(_)=>{
                     match fs::exists(&buf){
@@ -18,7 +19,26 @@ fn main() {
                                 Err(error)=>{println!("Problem reading opening path {error}, skipping:")}
                             }
                         }
-                        Ok(false)=>{println!("Path does not exist, skipping:")}
+                        Ok(false)=>{println!("Path does not exist, skipping:{buf}")}
+                        Err(error)=>{println!("Problem reading path or path does not exist{error}, skipping:")}
+                    }
+                }
+                Err(error)=>{println!("Problem reading path or path does not exist{error}, skipping:")}
+            }
+            buf.clear();
+            nexttarget=buf_reader.read_line(&mut buf);
+            buf=buf.trim_end().to_string();
+            match nexttarget {
+                Ok(_)=>{
+                    match fs::exists(&buf){
+                        Ok(true)=>{
+                            let day_2input=File::open(& buf);
+                            match day_2input {
+                                Ok(day2file)=>{day_2(day2file);}
+                                Err(error)=>{println!("Problem reading opening path {error}, skipping:")}
+                            }
+                        }
+                        Ok(false)=>{println!("Path does not exist, skipping:{buf}")}
                         Err(error)=>{println!("Problem reading path or path does not exist{error}, skipping:")}
                     }
                 }
@@ -27,5 +47,6 @@ fn main() {
             ()
         }
         Err(error)=>{println!("Problem parsing versions{error}")}
+        
     };    
 }   
