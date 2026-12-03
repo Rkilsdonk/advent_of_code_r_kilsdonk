@@ -1,6 +1,6 @@
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader};
-use advent_of_code_r_kilsdonk::{day_1, day_2};
+use advent_of_code_r_kilsdonk::{day_1, day_2, day_3};
 fn main() {
     let targets= File::open("targets.txt");
     match targets {
@@ -35,6 +35,25 @@ fn main() {
                             let day_2input=File::open(& buf);
                             match day_2input {
                                 Ok(day2file)=>{day_2(day2file);}
+                                Err(error)=>{println!("Problem reading opening path {error}, skipping:")}
+                            }
+                        }
+                        Ok(false)=>{println!("Path does not exist, skipping:{buf}")}
+                        Err(error)=>{println!("Problem reading path or path does not exist{error}, skipping:")}
+                    }
+                }
+                Err(error)=>{println!("Problem reading path or path does not exist{error}, skipping:")}
+            }
+            buf.clear();
+            nexttarget=buf_reader.read_line(&mut buf);
+            buf=buf.trim_end().to_string();
+            match nexttarget {
+                Ok(_)=>{
+                    match fs::exists(&buf){
+                        Ok(true)=>{
+                            let day_3input=File::open(& buf);
+                            match day_3input {
+                                Ok(day3file)=>{day_3(day3file);}
                                 Err(error)=>{println!("Problem reading opening path {error}, skipping:")}
                             }
                         }

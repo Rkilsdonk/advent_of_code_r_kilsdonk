@@ -83,45 +83,108 @@ pub fn day_2(mut input: File) -> () {
             let mut pos = 0;
             let mut sum = 0;
             for num in numericized {
-                let mut nextval = i32::rem_euclid(num-pos, 6);
+                let mut nextval = i32::rem_euclid(num - pos, 6);
                 if nextval == 0 {
                     nextval = 6;
                 }
                 sum += nextval;
-                pos=num;
-                       }
+                pos = num;
+            }
             println!("Day_2_1:{sum}");
-            let mut counts = vec![0,0,0,0,0,0];
+            let mut counts = vec![0, 0, 0, 0, 0, 0];
             for char in buf.clone().chars() {
                 match char {
-                    'r' => counts[0]+=1,
-                    'o' => counts[1]+=1,
-                    'y' => counts[2]+=1,
-                    'g' => counts[3]+=1,
-                    'b' => counts[4]+=1,
-                    'v' => counts[5]+=1,
+                    'r' => counts[0] += 1,
+                    'o' => counts[1] += 1,
+                    'y' => counts[2] += 1,
+                    'g' => counts[3] += 1,
+                    'b' => counts[4] += 1,
+                    'v' => counts[5] += 1,
                     _ => {
                         println!("Failed to read input for day_2, skipping");
                         return;
                     }
                 }
             }
-            let len=counts.len();
-            sum=6*counts[0];
-            let mut flag=false;
-            for n in 1..6{
-                if counts[n]!=0 && !flag{
-                    flag=true;
-                    sum-=i32::try_from(6-n).unwrap_or(0);
+            sum = 6 * counts[0];
+            let mut flag = false;
+            for n in 1..6 {
+                if counts[n] != 0 && !flag {
+                    flag = true;
+                    sum -= i32::try_from(6 - n).unwrap_or(0);
                 }
-                sum+=counts[n]*6
+                sum += counts[n] * 6
             }
             println!("Day_2_2:{sum}");
-
         }
         Err(err) => {
             println!("Failed to read day_2: {err}")
         }
-      
+    }
+}
+pub fn day_3(mut input: File) -> () {
+    let mut buf = String::new();
+    let result = input.read_to_string(&mut buf);
+    match result {
+        Ok(_) => {
+            let mut lenset = false;
+            let mut len = 0;
+            let splitvec = buf.split("\n");
+            let mut binvec = Vec::<i32>::new();
+            let mut totalseen = 0;
+            for chars in splitvec {
+                totalseen += 1;
+                let mut thislen = 0;
+                for char in chars.chars() {
+                    thislen += 1;
+                    match char {
+                        '.' => binvec.push(0),
+                        '#' => binvec.push(1),
+                        c => {
+                            println!("Invalid object: {c}");
+                            return;
+                        }
+                    }
+                }
+                if !lenset {
+                    len = thislen;
+                    lenset = true;
+                } else if thislen != len {
+                    println!("Invalid format: {len}, {thislen},{chars},{totalseen}");
+                    return;
+                }
+            }
+            let mut squarecount=0;
+            for index  in 0..binvec.len() {
+                if binvec[index]==1{
+                    for offset in 1..(len-index%len){
+                        if binvec.len()> (index+offset*len+offset){
+                            squarecount += binvec[index] & binvec[index+offset] & binvec[index+offset*len] & binvec[index + offset*len + offset]
+                        }
+                    }
+                }
+            }
+            println!("Day_3_1: {squarecount}");
+            squarecount=0;
+            for index  in 0..binvec.len() {
+                if binvec[index]==1{
+                    for offset in 1..(len-index%len){
+                        for vertoffset in 0..(index%len+1){
+                            if binvec.len()>index+vertoffset*len+offset*len-vertoffset
+                            {
+                            squarecount += binvec[index] & binvec[index+offset+vertoffset*len] & binvec[index+vertoffset*len+offset*len+offset-vertoffset] & binvec[index+offset*len-vertoffset]
+                        }
+                        }
+                        
+                    }
+                }
+            }
+            println!("Day_3_2: {squarecount}");
+
+        }
+
+        Err(err) => {
+            println!("Failed to read day_3: {err}")
+        }
     }
 }
