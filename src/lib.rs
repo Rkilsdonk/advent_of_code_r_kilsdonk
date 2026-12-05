@@ -400,9 +400,9 @@ pub fn day_5(mut input: File) -> () {
                                 }
                             }
                         }
-                        Operation::TimesA(a) => (op1value * a),
-                        Operation::DivideA(a) => (op1value / a),
-                        Operation::Bksp => (op1value / 10),
+                        Operation::TimesA(a) => op1value * a,
+                        Operation::DivideA(a) => op1value / a,
+                        Operation::Bksp => op1value / 10,
                         Operation::Nop => *op1value,
                         Operation::Oct => {
                             let octalstring = format!("{:o}", op1value);
