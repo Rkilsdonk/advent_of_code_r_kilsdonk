@@ -154,37 +154,113 @@ pub fn day_3(mut input: File) -> () {
                     return;
                 }
             }
-            let mut squarecount=0;
-            for index  in 0..binvec.len() {
-                if binvec[index]==1{
-                    for offset in 1..(len-index%len){
-                        if binvec.len()> (index+offset*len+offset){
-                            squarecount += binvec[index] & binvec[index+offset] & binvec[index+offset*len] & binvec[index + offset*len + offset]
+            let mut squarecount = 0;
+            for index in 0..binvec.len() {
+                if binvec[index] == 1 {
+                    for offset in 1..(len - index % len) {
+                        if binvec.len() > (index + offset * len + offset) {
+                            squarecount += binvec[index]
+                                & binvec[index + offset]
+                                & binvec[index + offset * len]
+                                & binvec[index + offset * len + offset]
                         }
                     }
                 }
             }
             println!("Day_3_1: {squarecount}");
-            squarecount=0;
-            for index  in 0..binvec.len() {
-                if binvec[index]==1{
-                    for offset in 1..(len-index%len){
-                        for vertoffset in 0..(index%len+1){
-                            if binvec.len()>index+vertoffset*len+offset*len-vertoffset
-                            {
-                            squarecount += binvec[index] & binvec[index+offset+vertoffset*len] & binvec[index+vertoffset*len+offset*len+offset-vertoffset] & binvec[index+offset*len-vertoffset]
+            squarecount = 0;
+            for index in 0..binvec.len() {
+                if binvec[index] == 1 {
+                    for offset in 1..(len - index % len) {
+                        for vertoffset in 0..(index % len + 1) {
+                            if binvec.len() > index + vertoffset * len + offset * len - vertoffset {
+                                squarecount += binvec[index]
+                                    & binvec[index + offset + vertoffset * len]
+                                    & binvec[index + vertoffset * len + offset * len + offset
+                                        - vertoffset]
+                                    & binvec[index + offset * len - vertoffset]
+                            }
                         }
-                        }
-                        
                     }
                 }
             }
             println!("Day_3_2: {squarecount}");
-
         }
 
         Err(err) => {
             println!("Failed to read day_3: {err}")
+        }
+    }
+}
+pub fn day_4(mut input: File) -> () {
+    let mut buf = String::new();
+    let result = input.read_to_string(&mut buf);
+    match result {
+        Ok(_) => {
+           let count:usize=buf.clone().split("\n").map(|string|->usize{
+            
+            let mut size:usize=1;
+            for _ in string.chars(){
+                let mut instructionset=Vec::new();
+                for _ in 0..size{
+                    instructionset.push('?');
+                }
+                let mut instructionsetvalid=true;
+                for (index,value) in string.char_indices(){
+                    if value!='?'{
+                        if instructionset[index%size]=='?'{
+                            instructionset[index%size]=value;
+                        }
+                        else if instructionset[index%size]!=value {
+                            instructionsetvalid=false;
+                        }
+                    }
+                }
+                if instructionsetvalid{
+                    return size;
+                }
+                else{
+                    size+=1;
+                }
+            }
+
+            return  string.chars().count();
+           }).sum();
+           println!("Day_4_1:{count}");
+           let mut result=1;
+           let mut size:usize=1;
+           let filtered:String=buf.chars().filter(|char|{*char!='\n'}).collect();
+            for _ in filtered.chars(){
+                let mut instructionset=Vec::new();
+                for _ in 0..size{
+                    instructionset.push('?');
+                }
+                let mut instructionsetvalid=true;
+                for (index,value) in filtered.char_indices(){
+                    if value!='?'{
+                        if instructionset[index%size]=='?'{
+                            instructionset[index%size]=value;
+                        }
+                        else if instructionset[index%size]!=value {
+                            instructionsetvalid=false;
+                        }
+                    }
+                }
+                if instructionsetvalid{
+                    result= size;
+                    break;
+                }
+                else{
+                    size+=1;
+                }
+            }
+            println!("Day_4_2:{result}");
+
+            
+        }
+
+        Err(err) => {
+            println!("Failed to read day_4: {err}")
         }
     }
 }

@@ -1,3 +1,4 @@
 inputs/day_1.txt
 inputs/day_2.txt
 inputs/day_3.txt
+inputs/day_4.txt
