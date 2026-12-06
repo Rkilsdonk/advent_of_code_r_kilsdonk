@@ -1,3 +1,4 @@
+use std::cmp::Ordering::{Greater, Less};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs::File;
 use std::io::Read;
@@ -571,102 +572,172 @@ pub fn day_6(mut input: File) -> () {
                     break;
                 }
             }
-            let mut diag = Vec::new();
-            diag.push(index);
-            let diagtest = adjacencygraph.get(&index);
-            let emptyset = HashSet::new();
-            let mut diagitem = diagtest.unwrap_or(&emptyset).clone();
-            let mut diagindex=index;
-            while diagitem.len() != 0 {
-                let newset = diagitem
-                    .iter()
-                    .map(|input| {
-                        let startset = adjacencygraph.get(&input);
-                        let emptyset = HashSet::new();
-                        return startset.unwrap_or(&emptyset).clone();
-                    })
-                    .reduce(|a, b| a.intersection(&b).cloned().filter(|input|{*input!=diagindex}).collect());
-                match newset {
-                    Some(newset) => {
-                        if (newset.iter().len() != 1) {
-                            println!("not square graph");
-                            return;
-                        }
-                        let newindex = newset.iter().next();
-                        match newindex {
-                            Some(newindex) => {
-                                diag.push(*newindex);
-                                diagindex=*newindex;
-                                let emptyset=HashSet::new();
-                                diagitem=adjacencygraph.get(newindex).unwrap_or(&emptyset).clone().difference(&diagitem).cloned().collect();
-                            }
-                            None => {
-                                break;
-                            }
-                        }
-                    }
-                    None => {
-                        break;
-                    }
-                }
-            }
-            if(diag.len()%2==0){
+            let diag = match ripdiag(&adjacencygraph, index, None) {
+                Some(value) => value,
+                None => return,
+            };
+            if diag.len() % 2 == 0 {
                 println!("Day_6 graph not odd sided square")
-            }
-            else{
-                let midpointindex=diag.len()/2;
-                let midpointlabel=diag[midpointindex];
-                println!("Day_6_1:{midpointlabel} at {midpointindex},{midpointindex}");
+            } else {
+                let midpointindex = diag.len() / 2;
+                let midpointlabel = diag[midpointindex];
+                println!("Day_6_1:{midpointlabel}");
                 println!()
             }
-            for (key, value) in adjacencygraph.iter() {
-                if value.len() == 2 {
-                    index = *key;
-                    break;
-                }
+            let mut diagslicing: Vec<Vec<usize>> = Vec::new();
+            diagslicing.push(vec![index]);
+            let mut lastindex = index;
+            let mut newindex: Option<&usize> = adjacencygraph.get(&index).and_then(|set| set.iter().nth(0));
+            let mut flag=true;
+            while let Some(newindexval) = newindex {
+                let hint = { adjacencygraph.get(newindexval) }.and_then(|set| {
+                    if set.len()==2{
+                        
+                        if flag{
+                            return None;
+                        }
+                        else{
+                            return Some(&lastindex);
+                        }
+                    }
+                    else if flag{
+                    set.iter()
+                        .filter(|hintcandidate| {
+                            **hintcandidate!=lastindex
+                        }).min_by(|a,b|{let seta=adjacencygraph.get(*a);
+                        let setb=adjacencygraph.get(*b);
+                        match (seta,setb) {
+                            (Some(seta),Some(setb))=>{return seta.len().cmp(&setb.len());}
+                            (None,None)=>{return Less;}
+                            (Some(_),None)=>{return Less;}
+                            (None, Some(_))=>{return Greater;}
+                        }})}else{
+                            return Some(&lastindex);
+                        }
+                        
+                }).cloned();
+                diagslicing.push(match ripdiag(&adjacencygraph, *newindexval, hint) {
+                    Some(value) => value,
+                    None => return,
+                });
+                newindex = adjacencygraph.get(newindexval).and_then(|set| {
+                    if set.len()==2{
+                        
+                        if !flag{
+                            return None;
+                        }
+                        else{
+                            flag=false;
+                            return set.iter().filter(|value|{**value!=lastindex}).nth(0);
+                        }
+                    }
+                    else{
+                        for val in set.iter(){
+                            let thisvalsset= adjacencygraph.get(val);
+                            match thisvalsset{
+                                Some(valset)=>{if valset.len()<4 && *val!=lastindex {return Some(val);}}
+                                None=>{}
+                            }
+                        };
+                        None
+                        
+                    }
+                        
+                });
+                lastindex=*newindexval;
+
             }
-            let mut diag2 = Vec::new();
-            diag2.push(index);
-            let diag2test = adjacencygraph.get(&index);
-            let emptyset = HashSet::new();
-            let mut diag2item = diag2test.unwrap_or(&emptyset).clone();
-            let mut diag2index=index;
-            while diag2item.len() != 0 {
-                let newset = diag2item
-                    .iter()
-                    .map(|input| {
-                        let startset = adjacencygraph.get(&input);
-                        let emptyset = HashSet::new();
-                        return startset.unwrap_or(&emptyset).clone();
-                    })
-                    .reduce(|a, b| a.intersection(&b).cloned().filter(|input|{*input!=diag2index}).collect());
-                match newset {
-                    Some(newset) => {
-                        if (newset.iter().len() != 1) {
-                            println!("not square graph");
-                            return;
-                        }
-                        let newindex = newset.iter().next();
-                        match newindex {
-                            Some(newindex) => {
-                                diag2.push(*newindex);
-                                diag2index=*newindex;
-                                let emptyset=HashSet::new();
-                                diag2item=adjacencygraph.get(newindex).unwrap_or(&emptyset).clone().difference(&diag2item).cloned().collect();
-                            }
-                            None => {
-                                break;
-                            }
-                        }
+            let mut coordsof1=(0,0);
+            let mut coordsof2=(0,0);
+            let mut coordsof3=(0,0);
+            let mut coordsof2026=(0,0);
+            for (xcoord,vector) in diagslicing.iter().enumerate()
+            {   
+                for(ycoord,value) in vector.iter().enumerate(){
+                    if(*value==1){
+                        coordsof1=(xcoord,ycoord);
                     }
-                    None => {
-                        break;
+                    if(*value==2){
+                        coordsof1=(xcoord,ycoord);
+                    }
+                    if(*value==3){
+                        coordsof1=(xcoord,ycoord);
+                    }
+                    if(*value==2026){
+                        coordsof2026=(xcoord,ycoord);
                     }
                 }
+
             }
         }
         Err(err) => {
             println!("Failed to read day_6: {err}")
         }
     }
+}
+
+fn ripdiag(
+    adjacencygraph: &HashMap<usize, HashSet<usize>>,
+    index: usize,
+    hint: Option<usize>,
+) -> Option<Vec<usize>> {
+    let mut diag = Vec::new();
+    diag.push(index);
+    let diagtest = adjacencygraph.get(&index);
+    let emptyset = HashSet::new();
+    let mut diagitem = diagtest.unwrap_or(&emptyset).clone();
+    match hint {
+        Some(hintvalue) => {
+            diagitem.remove(&hintvalue);
+        }
+        None => {}
+    }
+    let mut diagindex = index;
+    while diagitem.len() != 0 {
+        let newset = diagitem
+            .iter()
+            .map(|input| {
+                let startset = adjacencygraph.get(&input);
+                let emptyset = HashSet::new();
+                return startset.unwrap_or(&emptyset).clone();
+            })
+            .reduce(|a, b| {
+                a.intersection(&b)
+                    .cloned()
+                    .filter(|input| *input != diagindex)
+                    .collect()
+            });
+        match newset {
+            Some(newset) => {
+                if newset.iter().len() != 1 {
+                    return Some(diag);
+                }
+                let newindex = newset.iter().next();
+                match newindex {
+                    Some(newindex) => {
+                        diag.push(*newindex);
+                        diagindex = *newindex;
+                        let emptyset = HashSet::new();
+                        diagitem = adjacencygraph
+                            .get(newindex)
+                            .unwrap_or(&emptyset)
+                            .clone()
+                            .difference(&diagitem)
+                            .cloned()
+                            .collect();
+                        if(diagitem.len()==1){
+                            return Some(diag);
+                        }
+                    }
+                    None => {
+                        break;
+                    }
+                }
+            }
+            None => {
+                break;
+            }
+        }
+    }
+    Some(diag)
 }
