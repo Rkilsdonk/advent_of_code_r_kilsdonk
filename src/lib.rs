@@ -314,41 +314,41 @@ pub fn day_5(mut input: File) -> () {
                             return;
                         }
                     }
-                } else{
-                let split: Vec<&str> = name.split("->").collect();
-                if split.len() == 1 {
-                    let sliced = &name.as_str();
-                    let intvaltry: Result<i32, _> = str::parse(sliced);
-                    match intvaltry {
-                        Ok(intval) => {
-                            opset.insert(Operation::A(intval));
-                        }
-                        Err(err) => {
-                            println!("invalid format day_5:{err}");
-                            return;
-                        }
-                    }
-                }
-                if split.len() == 2 {
-                    let sliced: Result<Vec<i32>, ParseIntError> =
-                        split.iter().map(|value| str::parse::<i32>(value)).collect();
-
-                    match sliced {
-                        Ok(intvals) => {
-                            if intvals.len() == 2 {
-                                opset.insert(Operation::AtoB(intvals[0], intvals[1]));
-                            } else {
-                                println!("invalid format day_5: too many arrows");
+                } else {
+                    let split: Vec<&str> = name.split("->").collect();
+                    if split.len() == 1 {
+                        let sliced = &name.as_str();
+                        let intvaltry: Result<i32, _> = str::parse(sliced);
+                        match intvaltry {
+                            Ok(intval) => {
+                                opset.insert(Operation::A(intval));
+                            }
+                            Err(err) => {
+                                println!("invalid format day_5:{err}");
                                 return;
                             }
                         }
-                        Err(err) => {
-                            println!("invalid format day_5:{err}");
-                            return;
+                    }
+                    if split.len() == 2 {
+                        let sliced: Result<Vec<i32>, ParseIntError> =
+                            split.iter().map(|value| str::parse::<i32>(value)).collect();
+
+                        match sliced {
+                            Ok(intvals) => {
+                                if intvals.len() == 2 {
+                                    opset.insert(Operation::AtoB(intvals[0], intvals[1]));
+                                } else {
+                                    println!("invalid format day_5: too many arrows");
+                                    return;
+                                }
+                            }
+                            Err(err) => {
+                                println!("invalid format day_5:{err}");
+                                return;
+                            }
                         }
                     }
                 }
-            }
             }
             let mut resset: HashSet<i32> = HashSet::new();
             let opsetfinal = opset.iter();
@@ -387,7 +387,7 @@ pub fn day_5(mut input: File) -> () {
 
                 for op2 in opsetfinal.clone() {
                     let op2value = match op2 {
-                        Operation::A(a) => {op1value*10+a},
+                        Operation::A(a) => op1value * 10 + a,
                         Operation::AtoB(a, b) => {
                             let stringoriginal = op1value.to_string();
                             let stringnew = stringoriginal.replace(&a.to_string(), &b.to_string());
@@ -418,7 +418,7 @@ pub fn day_5(mut input: File) -> () {
                     };
                     for op3 in opsetfinal.clone() {
                         let op3value = match op3 {
-                            Operation::A(a) => {&(10*op2value+a)},
+                            Operation::A(a) => &(10 * op2value + a),
                             Operation::AtoB(a, b) => {
                                 let stringoriginal = op2value.to_string();
                                 let stringnew =
@@ -452,67 +452,221 @@ pub fn day_5(mut input: File) -> () {
                     }
                 }
             }
-            let ressetiter=resset.iter();
-            let mut sum:i32=ressetiter.clone().sum();
+            let ressetiter = resset.iter();
+            let mut sum: i32 = ressetiter.clone().sum();
             println!("Day_5_1:{sum}");
-            let mut newset:HashSet<i32>=HashSet::new();
+            let mut newset: HashSet<i32> = HashSet::new();
             newset.insert(0);
-            let mut queue:VecDeque<i32>=VecDeque::new();
+            let mut queue: VecDeque<i32> = VecDeque::new();
             queue.push_back(0);
-            sum=0;
+            sum = 0;
             while !queue.is_empty() {
-                let next= queue.pop_front();
+                let next = queue.pop_front();
                 match next {
-                    Some(value)=>{
+                    Some(value) => {
                         for opnext in opsetfinal.clone() {
-                        let nextvalue = match opnext {
-                            Operation::A(a) => {&(10*value+a)},
-                            Operation::AtoB(a, b) => {
-                                let stringoriginal = value.to_string();
-                                let stringnew =
-                                    stringoriginal.replace(&a.to_string(), &b.to_string());
-                                let intvaltry: Result<i32, _> = str::parse(&stringnew);
-                                &match intvaltry {
-                                    Ok(intval) => intval,
-                                    Err(err) => {
-                                        println!("invalid format day_5:{err}");
-                                        return;
+                            let nextvalue = match opnext {
+                                Operation::A(a) => &(10 * value + a),
+                                Operation::AtoB(a, b) => {
+                                    let stringoriginal = value.to_string();
+                                    let stringnew =
+                                        stringoriginal.replace(&a.to_string(), &b.to_string());
+                                    let intvaltry: Result<i32, _> = str::parse(&stringnew);
+                                    &match intvaltry {
+                                        Ok(intval) => intval,
+                                        Err(err) => {
+                                            println!("invalid format day_5:{err}");
+                                            return;
+                                        }
                                     }
                                 }
-                            }
-                            Operation::TimesA(a) => &(value * a),
-                            Operation::DivideA(a) => &(value / a),
-                            Operation::Bksp => &(value / 10),
-                            Operation::Nop => &value,
-                            Operation::Oct => {
-                                let octalstring = format!("{:o}", value);
-                                let intvaltry: Result<i32, _> = str::parse(&octalstring);
-                                &match intvaltry {
-                                    Ok(intval) => intval,
-                                    Err(err) => {
-                                        println!("invalid format day_5:{err}");
-                                        return;
+                                Operation::TimesA(a) => &(value * a),
+                                Operation::DivideA(a) => &(value / a),
+                                Operation::Bksp => &(value / 10),
+                                Operation::Nop => &value,
+                                Operation::Oct => {
+                                    let octalstring = format!("{:o}", value);
+                                    let intvaltry: Result<i32, _> = str::parse(&octalstring);
+                                    &match intvaltry {
+                                        Ok(intval) => intval,
+                                        Err(err) => {
+                                            println!("invalid format day_5:{err}");
+                                            return;
+                                        }
                                     }
                                 }
-                            }
-                        };
-                        if *nextvalue<=9999{
-                            if !newset.contains(nextvalue){
-                                queue.push_back(*nextvalue);
-                                newset.insert(*nextvalue);
-                                sum+=nextvalue;
+                            };
+                            if *nextvalue <= 9999 {
+                                if !newset.contains(nextvalue) {
+                                    queue.push_back(*nextvalue);
+                                    newset.insert(*nextvalue);
+                                    sum += nextvalue;
+                                }
                             }
                         }
                     }
+                    None => {
+                        println!("Unreachable");
+                        return;
+                    }
                 }
-                    None=>{println!("Unreachable");return;}
-                }
-                
             }
             println!("Day_5_2:{sum}");
         }
         Err(err) => {
             println!("Failed to read day_5: {err}")
+        }
+    }
+}
+pub fn day_6(mut input: File) -> () {
+    let mut buf = String::new();
+    let result = input.read_to_string(&mut buf);
+    match result {
+        Ok(_) => {
+            let mut adjacencygraph: HashMap<usize, HashSet<usize>> = HashMap::new();
+            let lines = buf.split("\n");
+            for line in lines {
+                let string = line.to_string();
+                let mut split = string.split("-");
+                let (first, second) = (split.next(), split.next());
+                match (first, second) {
+                    (Some(first), Some(second)) => {
+                        let firstval = usize::from_str_radix(first, 10);
+                        match firstval {
+                            Ok(firstval) => {
+                                let secondvals: Vec<_> = second
+                                    .to_string()
+                                    .split(",")
+                                    .map(|x| usize::from_str_radix(x, 10))
+                                    .collect();
+                                for item in secondvals {
+                                    match item {
+                                        Ok(item) => {
+                                            let mut active = adjacencygraph
+                                                .entry(firstval)
+                                                .or_insert(HashSet::new());
+                                            active.insert(item);
+                                            active = adjacencygraph
+                                                .entry(item)
+                                                .or_insert(HashSet::new());
+                                            active.insert(firstval);
+                                        }
+                                        Err(_) => {}
+                                    }
+                                }
+                            }
+                            Err(_) => {}
+                        }
+                    }
+                    (None, None) => {}
+                    _ => {
+                        //println!("Format Error day_6")
+                    }
+                }
+            }
+            let mut index = 0;
+            for (key, value) in adjacencygraph.iter() {
+                if value.len() == 2 {
+                    index = *key;
+                    break;
+                }
+            }
+            let mut diag = Vec::new();
+            diag.push(index);
+            let diagtest = adjacencygraph.get(&index);
+            let emptyset = HashSet::new();
+            let mut diagitem = diagtest.unwrap_or(&emptyset).clone();
+            let mut diagindex=index;
+            while diagitem.len() != 0 {
+                let newset = diagitem
+                    .iter()
+                    .map(|input| {
+                        let startset = adjacencygraph.get(&input);
+                        let emptyset = HashSet::new();
+                        return startset.unwrap_or(&emptyset).clone();
+                    })
+                    .reduce(|a, b| a.intersection(&b).cloned().filter(|input|{*input!=diagindex}).collect());
+                match newset {
+                    Some(newset) => {
+                        if (newset.iter().len() != 1) {
+                            println!("not square graph");
+                            return;
+                        }
+                        let newindex = newset.iter().next();
+                        match newindex {
+                            Some(newindex) => {
+                                diag.push(*newindex);
+                                diagindex=*newindex;
+                                let emptyset=HashSet::new();
+                                diagitem=adjacencygraph.get(newindex).unwrap_or(&emptyset).clone().difference(&diagitem).cloned().collect();
+                            }
+                            None => {
+                                break;
+                            }
+                        }
+                    }
+                    None => {
+                        break;
+                    }
+                }
+            }
+            if(diag.len()%2==0){
+                println!("Day_6 graph not odd sided square")
+            }
+            else{
+                let midpointindex=diag.len()/2;
+                let midpointlabel=diag[midpointindex];
+                println!("Day_6_1:{midpointlabel} at {midpointindex},{midpointindex}");
+                println!()
+            }
+            for (key, value) in adjacencygraph.iter() {
+                if value.len() == 2 {
+                    index = *key;
+                    break;
+                }
+            }
+            let mut diag2 = Vec::new();
+            diag2.push(index);
+            let diag2test = adjacencygraph.get(&index);
+            let emptyset = HashSet::new();
+            let mut diag2item = diag2test.unwrap_or(&emptyset).clone();
+            let mut diag2index=index;
+            while diag2item.len() != 0 {
+                let newset = diag2item
+                    .iter()
+                    .map(|input| {
+                        let startset = adjacencygraph.get(&input);
+                        let emptyset = HashSet::new();
+                        return startset.unwrap_or(&emptyset).clone();
+                    })
+                    .reduce(|a, b| a.intersection(&b).cloned().filter(|input|{*input!=diag2index}).collect());
+                match newset {
+                    Some(newset) => {
+                        if (newset.iter().len() != 1) {
+                            println!("not square graph");
+                            return;
+                        }
+                        let newindex = newset.iter().next();
+                        match newindex {
+                            Some(newindex) => {
+                                diag2.push(*newindex);
+                                diag2index=*newindex;
+                                let emptyset=HashSet::new();
+                                diag2item=adjacencygraph.get(newindex).unwrap_or(&emptyset).clone().difference(&diag2item).cloned().collect();
+                            }
+                            None => {
+                                break;
+                            }
+                        }
+                    }
+                    None => {
+                        break;
+                    }
+                }
+            }
+        }
+        Err(err) => {
+            println!("Failed to read day_6: {err}")
         }
     }
 }
