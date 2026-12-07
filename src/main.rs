@@ -1,6 +1,6 @@
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader};
-use advent_of_code_r_kilsdonk::{day_1::day_1, day_2::day_2, day_3::day_3,day_4::day_4,day_5::day_5,day_6::day_6,day_7};
+use advent_of_code_r_kilsdonk::{day_1::day_1, day_2::day_2, day_3::day_3,day_4::day_4,day_5::day_5,day_6::day_6,day_7::day_7};
 fn main() {
     let targets= File::open("targets.txt");
     match targets {
