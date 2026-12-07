@@ -587,88 +587,212 @@ pub fn day_6(mut input: File) -> () {
             let mut diagslicing: Vec<Vec<usize>> = Vec::new();
             diagslicing.push(vec![index]);
             let mut lastindex = index;
-            let mut newindex: Option<&usize> = adjacencygraph.get(&index).and_then(|set| set.iter().nth(0));
-            let mut flag=true;
+            let mut newindex: Option<&usize> =
+                adjacencygraph.get(&index).and_then(|set| set.iter().nth(0));
+            let mut flag = true;
             while let Some(newindexval) = newindex {
-                let hint = { adjacencygraph.get(newindexval) }.and_then(|set| {
-                    if set.len()==2{
-                        
-                        if flag{
-                            return None;
-                        }
-                        else{
+                let hint = { adjacencygraph.get(newindexval) }
+                    .and_then(|set| {
+                        if set.len() == 2 {
+                            if flag {
+                                return None;
+                            } else {
+                                return Some(&lastindex);
+                            }
+                        } else if flag {
+                            set.iter()
+                                .filter(|hintcandidate| **hintcandidate != lastindex)
+                                .min_by(|a, b| {
+                                    let seta = adjacencygraph.get(*a);
+                                    let setb = adjacencygraph.get(*b);
+                                    match (seta, setb) {
+                                        (Some(seta), Some(setb)) => {
+                                            return seta.len().cmp(&setb.len());
+                                        }
+                                        (None, None) => {
+                                            return Less;
+                                        }
+                                        (Some(_), None) => {
+                                            return Less;
+                                        }
+                                        (None, Some(_)) => {
+                                            return Greater;
+                                        }
+                                    }
+                                })
+                        } else {
                             return Some(&lastindex);
                         }
-                    }
-                    else if flag{
-                    set.iter()
-                        .filter(|hintcandidate| {
-                            **hintcandidate!=lastindex
-                        }).min_by(|a,b|{let seta=adjacencygraph.get(*a);
-                        let setb=adjacencygraph.get(*b);
-                        match (seta,setb) {
-                            (Some(seta),Some(setb))=>{return seta.len().cmp(&setb.len());}
-                            (None,None)=>{return Less;}
-                            (Some(_),None)=>{return Less;}
-                            (None, Some(_))=>{return Greater;}
-                        }})}else{
-                            return Some(&lastindex);
-                        }
-                        
-                }).cloned();
+                    })
+                    .cloned();
                 diagslicing.push(match ripdiag(&adjacencygraph, *newindexval, hint) {
                     Some(value) => value,
                     None => return,
                 });
                 newindex = adjacencygraph.get(newindexval).and_then(|set| {
-                    if set.len()==2{
-                        
-                        if !flag{
+                    if set.len() == 2 {
+                        if !flag {
                             return None;
+                        } else {
+                            flag = false;
+                            return set.iter().filter(|value| **value != lastindex).nth(0);
                         }
-                        else{
-                            flag=false;
-                            return set.iter().filter(|value|{**value!=lastindex}).nth(0);
-                        }
-                    }
-                    else{
-                        for val in set.iter(){
-                            let thisvalsset= adjacencygraph.get(val);
-                            match thisvalsset{
-                                Some(valset)=>{if valset.len()<4 && *val!=lastindex {return Some(val);}}
-                                None=>{}
+                    } else {
+                        for val in set.iter() {
+                            let thisvalsset = adjacencygraph.get(val);
+                            match thisvalsset {
+                                Some(valset) => {
+                                    if valset.len() < 4 && *val != lastindex {
+                                        return Some(val);
+                                    }
+                                }
+                                None => {}
                             }
-                        };
+                        }
                         None
-                        
                     }
-                        
                 });
-                lastindex=*newindexval;
-
+                lastindex = *newindexval;
             }
-            let mut coordsof1=(0,0);
-            let mut coordsof2=(0,0);
-            let mut coordsof3=(0,0);
-            let mut coordsof2026=(0,0);
-            for (xcoord,vector) in diagslicing.iter().enumerate()
-            {   
-                for(ycoord,value) in vector.iter().enumerate(){
-                    if(*value==1){
-                        coordsof1=(xcoord,ycoord);
+            let mut coordsof1: (i32, i32) = (0, 0);
+            let mut coordsof2: (i32, i32) = (0, 0);
+            let mut coordsof3: (i32, i32) = (0, 0);
+            let mut coordsof2026: (i32, i32) = (0, 0);
+            diag.len();
+            let midpoint = (diag.len()) - 1;
+            for (acoord, vector) in diagslicing.iter().enumerate() {
+                for (bcoord, value) in vector.iter().enumerate() {
+                    if *value == 1 {
+                        if (acoord < (midpoint)) {
+                            coordsof1 = (
+                                (bcoord).try_into().unwrap(),
+                                (acoord - bcoord).try_into().unwrap(),
+                            )
+                        } else {
+                            coordsof1 = (
+                                ((acoord + bcoord) - midpoint).try_into().unwrap(),
+                                (midpoint - bcoord).try_into().unwrap(),
+                            )
+                        }
                     }
-                    if(*value==2){
-                        coordsof1=(xcoord,ycoord);
+                    if *value == 2 {
+                        if (acoord < (midpoint)) {
+                            coordsof2 = (
+                                (bcoord).try_into().unwrap(),
+                                (acoord - bcoord).try_into().unwrap(),
+                            )
+                        } else {
+                            coordsof2 = (
+                                ((acoord + bcoord) - midpoint).try_into().unwrap(),
+                                (midpoint - bcoord).try_into().unwrap(),
+                            )
+                        }
                     }
-                    if(*value==3){
-                        coordsof1=(xcoord,ycoord);
+                    if *value == 3 {
+                        if (acoord < (midpoint)) {
+                            coordsof3 = (
+                                (bcoord).try_into().unwrap(),
+                                (acoord - bcoord).try_into().unwrap(),
+                            )
+                        } else {
+                            coordsof3 = (
+                                ((acoord + bcoord) - midpoint).try_into().unwrap(),
+                                (midpoint - bcoord).try_into().unwrap(),
+                            )
+                        }
                     }
-                    if(*value==2026){
-                        coordsof2026=(xcoord,ycoord);
+                    if *value == 2026 {
+                        if (acoord < (midpoint)) {
+                            coordsof2026 = (
+                                (bcoord).try_into().unwrap(),
+                                (acoord - bcoord).try_into().unwrap(),
+                            )
+                        } else {
+                            coordsof2026 = (
+                                ((acoord + bcoord) - midpoint).try_into().unwrap(),
+                                (midpoint - bcoord).try_into().unwrap(),
+                            )
+                        }
                     }
                 }
-
             }
+
+            let truecoordsof1: (i32, i32) = (47, 30);
+            let truecoordsof2: (i32, i32) = (29, 59);
+            let truecoordsof3: (i32, i32) = (56, 35);
+            let true1_2 = (
+                truecoordsof1.0 - truecoordsof2.0,
+                truecoordsof1.1 - truecoordsof2.1,
+            );
+            let true1_3 = (
+                truecoordsof1.0 - truecoordsof3.0,
+                truecoordsof1.1 - truecoordsof3.1,
+            );
+            let true2_3 = (
+                truecoordsof2.0 - truecoordsof3.0,
+                truecoordsof2.1 - truecoordsof3.1,
+            );
+            let our1_2 = (coordsof1.0 - coordsof2.0, coordsof1.1 - coordsof2.1);
+            let our1_3 = (coordsof1.0 - coordsof3.0, coordsof1.1 - coordsof3.1);
+            let our2_3 = (coordsof2.0 - coordsof3.0, coordsof2.1 - coordsof3.1);
+            let our1_2026 = (coordsof1.0 - coordsof2026.0, coordsof1.1 - coordsof2026.1);
+            let mut swap = false;
+            let mut flipx = false;
+            let mut flipy = false;
+
+            if (our1_2.0.abs() != true1_2.0.abs()) {
+                swap = true;
+            }
+            if (swap) {
+                if (our1_2.1 != true1_2.0) {
+                    flipx = true;
+                }
+                if (our1_2.1 != true1_2.1) {
+                    flipy = true;
+                } else {
+                    if (our1_2.0 != true1_2.0) {
+                        flipx = true;
+                    }
+                    if (our1_2.1 != true1_2.1) {
+                        flipy = true;
+                    }
+                }
+            }
+            let count = adjacencygraph.len();
+            
+            if (our1_2.0.abs() != true1_2.0.abs()) {
+                swap = true;
+            }
+            if (swap) {
+                if (our1_2.1 != true1_2.0) {
+                    flipx = true;
+                }
+                if (our1_2.1 != true1_2.1) {
+                    flipy = true;
+                } else {
+                    if (our1_2.0 != true1_2.0) {
+                        flipx = true;
+                    }
+                    if (our1_2.1 != true1_2.1) {
+                        flipy = true;
+                    }
+                }
+            }
+            let mut finalansweroffset = our1_2026;
+            if swap {
+                finalansweroffset = (our1_2026.1, our1_2026.0);
+            }
+            if flipx {
+                finalansweroffset.0 = finalansweroffset.0 * -1
+            }
+            if flipy {
+                finalansweroffset.1 = finalansweroffset.1 * -1
+            }
+            let finalanswer = (
+                truecoordsof1.0 - finalansweroffset.0,
+                truecoordsof1.1 - finalansweroffset.1,
+            );
+            println!("Day_6 not quite finished, did the final transformations mannually.")
         }
         Err(err) => {
             println!("Failed to read day_6: {err}")
@@ -725,7 +849,7 @@ fn ripdiag(
                             .difference(&diagitem)
                             .cloned()
                             .collect();
-                        if(diagitem.len()==1){
+                        if diagitem.len() == 1 {
                             return Some(diag);
                         }
                     }
