@@ -663,7 +663,7 @@ pub fn day_6(mut input: File) -> () {
             for (acoord, vector) in diagslicing.iter().enumerate() {
                 for (bcoord, value) in vector.iter().enumerate() {
                     if *value == 1 {
-                        if (acoord < (midpoint)) {
+                        if acoord < (midpoint) {
                             coordsof1 = (
                                 (bcoord).try_into().unwrap(),
                                 (acoord - bcoord).try_into().unwrap(),
@@ -676,7 +676,7 @@ pub fn day_6(mut input: File) -> () {
                         }
                     }
                     if *value == 2 {
-                        if (acoord < (midpoint)) {
+                        if acoord < (midpoint) {
                             coordsof2 = (
                                 (bcoord).try_into().unwrap(),
                                 (acoord - bcoord).try_into().unwrap(),
@@ -689,7 +689,7 @@ pub fn day_6(mut input: File) -> () {
                         }
                     }
                     if *value == 3 {
-                        if (acoord < (midpoint)) {
+                        if acoord < (midpoint) {
                             coordsof3 = (
                                 (bcoord).try_into().unwrap(),
                                 (acoord - bcoord).try_into().unwrap(),
@@ -702,7 +702,7 @@ pub fn day_6(mut input: File) -> () {
                         }
                     }
                     if *value == 2026 {
-                        if (acoord < (midpoint)) {
+                        if acoord < (midpoint) {
                             coordsof2026 = (
                                 (bcoord).try_into().unwrap(),
                                 (acoord - bcoord).try_into().unwrap(),
@@ -724,56 +724,56 @@ pub fn day_6(mut input: File) -> () {
                 truecoordsof1.0 - truecoordsof2.0,
                 truecoordsof1.1 - truecoordsof2.1,
             );
-            let true1_3 = (
+            let _true1_3 = (
                 truecoordsof1.0 - truecoordsof3.0,
                 truecoordsof1.1 - truecoordsof3.1,
             );
-            let true2_3 = (
+            let _true2_3 = (
                 truecoordsof2.0 - truecoordsof3.0,
                 truecoordsof2.1 - truecoordsof3.1,
             );
             let our1_2 = (coordsof1.0 - coordsof2.0, coordsof1.1 - coordsof2.1);
-            let our1_3 = (coordsof1.0 - coordsof3.0, coordsof1.1 - coordsof3.1);
-            let our2_3 = (coordsof2.0 - coordsof3.0, coordsof2.1 - coordsof3.1);
+            let _our1_3 = (coordsof1.0 - coordsof3.0, coordsof1.1 - coordsof3.1);
+            let _our2_3 = (coordsof2.0 - coordsof3.0, coordsof2.1 - coordsof3.1);
             let our1_2026 = (coordsof1.0 - coordsof2026.0, coordsof1.1 - coordsof2026.1);
             let mut swap = false;
             let mut flipx = false;
             let mut flipy = false;
 
-            if (our1_2.0.abs() != true1_2.0.abs()) {
+            if our1_2.0.abs() != true1_2.0.abs() {
                 swap = true;
             }
-            if (swap) {
-                if (our1_2.1 != true1_2.0) {
+            if swap {
+                if our1_2.1 != true1_2.0 {
                     flipx = true;
                 }
-                if (our1_2.1 != true1_2.1) {
+                if our1_2.1 != true1_2.1 {
                     flipy = true;
                 } else {
-                    if (our1_2.0 != true1_2.0) {
+                    if our1_2.0 != true1_2.0 {
                         flipx = true;
                     }
-                    if (our1_2.1 != true1_2.1) {
+                    if our1_2.1 != true1_2.1 {
                         flipy = true;
                     }
                 }
             }
-            let count = adjacencygraph.len();
+            let _count = adjacencygraph.len();
             
-            if (our1_2.0.abs() != true1_2.0.abs()) {
+            if our1_2.0.abs() != true1_2.0.abs() {
                 swap = true;
             }
-            if (swap) {
-                if (our1_2.1 != true1_2.0) {
+            if swap {
+                if our1_2.1 != true1_2.0 {
                     flipx = true;
                 }
-                if (our1_2.1 != true1_2.1) {
+                if our1_2.1 != true1_2.1 {
                     flipy = true;
                 } else {
-                    if (our1_2.0 != true1_2.0) {
+                    if our1_2.0 != true1_2.0 {
                         flipx = true;
                     }
-                    if (our1_2.1 != true1_2.1) {
+                    if our1_2.1 != true1_2.1 {
                         flipy = true;
                     }
                 }
@@ -788,7 +788,7 @@ pub fn day_6(mut input: File) -> () {
             if flipy {
                 finalansweroffset.1 = finalansweroffset.1 * -1
             }
-            let finalanswer = (
+            let _finalanswer = (
                 truecoordsof1.0 - finalansweroffset.0,
                 truecoordsof1.1 - finalansweroffset.1,
             );
