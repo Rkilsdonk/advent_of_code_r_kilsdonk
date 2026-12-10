@@ -101,9 +101,9 @@ pub fn day_9(mut input: File) -> () {
             let mut changed = true;
             while changed {
                 changed = false;
-                for (yindex) in 0..matrix.len() {
-                    for (xindex) in 0..matrix[yindex].len() {
-                        if (matrix[yindex][xindex].normalize()) {
+                for yindex in 0..matrix.len() {
+                    for xindex in 0..matrix[yindex].len() {
+                        if matrix[yindex][xindex].normalize() {
                             changed = true;
                         }
                         if matrix[yindex][xindex].north == MaybeHas::Yes {
@@ -250,9 +250,9 @@ pub fn day_9(mut input: File) -> () {
             changed=true;
             while changed {
                 changed = false;
-                for (yindex) in 0..matrix.len() {
-                    for (xindex) in 0..matrix[yindex].len() {
-                        if (matrix[yindex][xindex].normalize()) {
+                for yindex in 0..matrix.len() {
+                    for xindex in 0..matrix[yindex].len() {
+                        if matrix[yindex][xindex].normalize() {
                             changed = true;
                         }
                         if matrix[yindex][xindex].north == MaybeHas::Yes {
