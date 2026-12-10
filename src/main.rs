@@ -1,6 +1,6 @@
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader};
-use advent_of_code_r_kilsdonk::day_9;
+use advent_of_code_r_kilsdonk::{day_9, day_10};
 use advent_of_code_r_kilsdonk::{day_1::day_1, day_2::day_2, day_3::day_3,day_4::day_4,day_5::day_5,day_6::day_6,day_7::day_7,day_8::day_8};
 fn main() {
     let targets= File::open("targets.txt");
@@ -169,6 +169,25 @@ fn main() {
                             let day9input=File::open(& buf);
                             match day9input {
                                 Ok(day9file)=>{day_9::day_9(day9file);}
+                                Err(error)=>{println!("Problem reading opening path {error}, skipping:")}
+                            }
+                        }
+                        Ok(false)=>{println!("Path does not exist, skipping:{buf}")}
+                        Err(error)=>{println!("Problem reading path or path does not exist{error}, skipping:")}
+                    }
+                }
+                Err(error)=>{println!("Problem reading path or path does not exist{error}, skipping:")}
+            }
+            buf.clear();
+            nexttarget=buf_reader.read_line(&mut buf);
+            buf=buf.trim_end().to_string();
+            match nexttarget {
+                Ok(_)=>{
+                    match fs::exists(&buf){
+                        Ok(true)=>{
+                            let day10input=File::open(& buf);
+                            match day10input {
+                                Ok(day10file)=>{day_10::day_10(day10file);}
                                 Err(error)=>{println!("Problem reading opening path {error}, skipping:")}
                             }
                         }
