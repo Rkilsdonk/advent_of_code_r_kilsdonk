@@ -7,4 +7,4 @@ inputs/day_6_test.txt
 inputs/day_7.txt
 inputs/day_8.txt
 inputs/day_9_test.txt
-inputs/day_10.txt
+_.txt
